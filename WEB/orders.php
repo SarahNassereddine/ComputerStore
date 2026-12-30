@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once 'auth.php';
+requireAdmin();
 
 // Get all orders
 $sql = "SELECT * FROM vw_OrderSummary ORDER BY OrderDate DESC";
@@ -36,6 +37,13 @@ $stmt = executeQuery($conn, $sql);
                     <i class="fas fa-shopping-cart"></i>
                     Orders
                 </a>
+                <form method="POST" action="logout.php" style="display: inline;">
+                    <?php echo csrfField(); ?>
+                    <button type="submit" class="nav-link" style="background: none; border: 0; cursor: pointer; font: inherit;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sign out
+                    </button>
+                </form>
             </nav>
         </div>
     </header>
@@ -67,20 +75,27 @@ $stmt = executeQuery($conn, $sql);
                                 <td style="padding: 16px; font-weight: 600;">#<?php echo $order['OrderID']; ?></td>
                                 <td style="padding: 16px;">
                                     <div style="font-weight: 500;"><?php echo htmlspecialchars($order['CustomerName']); ?></div>
-                                    <div style="font-size: 12px; color: var(--gray);"><?php echo $order['CustomerEmail']; ?></div>
+                                    <div style="font-size: 12px; color: var(--gray);"><?php echo htmlspecialchars($order['CustomerEmail']); ?></div>
                                 </td>
                                 <td style="padding: 16px;"><?php echo $order['OrderDate']->format('Y-m-d H:i'); ?></td>
                                 <td style="padding: 16px;"><?php echo $order['TotalItems']; ?></td>
                                 <td style="padding: 16px; font-weight: 600;"><?php echo formatPrice($order['TotalAmount']); ?></td>
                                 <td style="padding: 16px;">
-                                    <span class="status-badge status-<?php echo strtolower($order['Status']); ?>">
-                                        <?php echo $order['Status']; ?>
-                                    </span>
+                                    <form method="POST" action="update_order.php">
+                                        <?php echo csrfField(); ?>
+                                        <input type="hidden" name="order_id" value="<?php echo $order['OrderID']; ?>">
+                                        <select name="status" aria-label="Order status" onchange="this.form.submit()" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                                            <?php foreach (['Pending', 'Processing', 'Completed', 'Cancelled'] as $status): ?>
+                                                <option <?php echo $status === $order['Status'] ? 'selected' : ''; ?>><?php echo $status; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </form>
                                 </td>
                                 <td style="padding: 16px;">
                                    <form method="POST" action="delete_order.php" 
       onsubmit="return confirm('Are you sure you want to delete this order?');"
       style="display:inline;">
+    <?php echo csrfField(); ?>
     <input type="hidden" name="order_id" value="<?php echo $order['OrderID']; ?>">
     <button class="btn btn-danger" style="padding:6px 12px; font-size:12px;">
         <i class="fas fa-trash"></i> Delete
@@ -97,21 +112,5 @@ $stmt = executeQuery($conn, $sql);
         </div>
     </section>
 
-    <script>
-        // Add interactivity to order status
-        document.addEventListener('DOMContentLoaded', function() {
-            const statusBadges = document.querySelectorAll('.status-badge');
-            statusBadges.forEach(badge => {
-                badge.addEventListener('click', function() {
-                    const orderId = this.closest('tr').querySelector('td:first-child').textContent.replace('#', '');
-                    const newStatus = prompt('Update order status:', this.textContent.trim());
-                    if (newStatus) {
-                        // In a real app, you would send an AJAX request here
-                        alert(`Order ${orderId} status updated to: ${newStatus}`);
-                    }
-                });
-            });
-        });
-    </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once 'auth.php';
+requireAdmin();
 
 // Get statistics with trend
 $sql = "SELECT COUNT(*) AS Total FROM Product";
@@ -246,6 +247,13 @@ $topCustomers = executeQuery($conn, $sql);
                     <i class="fas fa-chart-line"></i>
                     Dashboard
                 </a>
+                <form method="POST" action="logout.php" style="display: inline;">
+                    <?php echo csrfField(); ?>
+                    <button type="submit" class="nav-link" style="background: none; border: 0; cursor: pointer; font: inherit;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sign out
+                    </button>
+                </form>
             </nav>
         </div>
     </header>
@@ -430,7 +438,7 @@ $topCustomers = executeQuery($conn, $sql);
                             <div style="font-weight: 600;">#<?php echo $order['OrderID']; ?></div>
                             <div>
                                 <div style="font-weight: 500;"><?php echo htmlspecialchars($order['CustomerName']); ?></div>
-                                <div style="font-size: 12px; color: var(--gray);"><?php echo $order['CustomerEmail']; ?></div>
+                                <div style="font-size: 12px; color: var(--gray);"><?php echo htmlspecialchars($order['CustomerEmail']); ?></div>
                             </div>
                             <div><?php echo $order['OrderDate']->format('M d'); ?></div>
                             <div style="font-weight: 600;"><?php echo formatPrice($order['TotalAmount']); ?></div>

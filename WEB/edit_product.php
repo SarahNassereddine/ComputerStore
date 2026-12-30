@@ -1,5 +1,6 @@
 <?php
-require_once './config.php';
+require_once 'auth.php';
+requireAdmin();
 
 if (!isset($_GET['id'])) {
     header("Location: dashboard.php");
@@ -15,7 +16,27 @@ $product = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
 if (!$product) {
     die("Product not found");
 }
+
+if (isset($_POST['update'])) {
+
+    $sql = "UPDATE Product
+            SET Name=?, Category=?, Price=?, Stock=?, Description=?
+            WHERE ProductID=?";
+
+    executeQuery($conn, $sql, [
+        $_POST['name'],
+        $_POST['category'],
+        $_POST['price'],
+        $_POST['stock'],
+        $_POST['description'],
+        $id
+    ]);
+
+    header("Location: dashboard.php?updated=1");
+    exit;
+}
 ?>
+<!DOCTYPE html>
 <html>
     <head>
         <title>Edit Product - TechStore</title>
@@ -24,6 +45,7 @@ if (!$product) {
     <body>
 <div class="form-container">
 <form method="POST">
+    <?php echo csrfField(); ?>
 
     <h2>Edit Product</h2>
 
@@ -51,26 +73,7 @@ if (!$product) {
 </form>
 </div>
 
-<?php
-if (isset($_POST['update'])) {
 
-    $sql = "UPDATE Product
-            SET Name=?, Category=?, Price=?, Stock=?, Description=?
-            WHERE ProductID=?";
-
-    executeQuery($conn, $sql, [
-        $_POST['name'],
-        $_POST['category'],
-        $_POST['price'],
-        $_POST['stock'],
-        $_POST['description'],
-        $id
-    ]);
-
-    header("Location: dashboard.php?updated=1");
-    exit;
-}
-?>
 <div class="form-container">
 <form method="POST">
 

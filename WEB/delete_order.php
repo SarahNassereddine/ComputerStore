@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once 'auth.php';
+requireAdmin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $orderId = $_POST['order_id'];

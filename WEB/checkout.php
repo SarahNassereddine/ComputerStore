@@ -149,7 +149,11 @@ if (!$customerId) {
 
 } catch (Exception $e) {
     sqlsrv_rollback($conn);
-    $message = '<div class="alert alert-error">❌ Order Failed: ' . $e->getMessage() . '</div>';
+    error_log($e->getMessage());
+    $reason = strpos($e->getMessage(), 'Insufficient stock') !== false
+        ? 'One of the products does not have enough stock.'
+        : 'Something went wrong. Please try again.';
+    $message = '<div class="alert alert-error">❌ Order failed: ' . $reason . '</div>';
 }
     }
 }
@@ -562,28 +566,28 @@ if (!$customerId) {
                                 <div class="form-group">
                                     <label class="form-label">Full Name *</label>
                                     <input type="text" name="customer_name" class="form-input" 
-                                           value="<?php echo $_POST['customer_name'] ?? ''; ?>" 
+                                           value="<?php echo htmlspecialchars($_POST['customer_name'] ?? ''); ?>" 
                                            required placeholder="John Smith">
                                 </div>
                                 
                                 <div class="form-group">
                                     <label class="form-label">Email Address *</label>
                                     <input type="email" name="customer_email" class="form-input" 
-                                           value="<?php echo $_POST['customer_email'] ?? ''; ?>" 
+                                           value="<?php echo htmlspecialchars($_POST['customer_email'] ?? ''); ?>" 
                                            required placeholder="john@example.com">
                                 </div>
                                 
                                 <div class="form-group">
                                     <label class="form-label">Phone Number</label>
                                     <input type="tel" name="customer_phone" class="form-input" 
-                                           value="<?php echo $_POST['customer_phone'] ?? ''; ?>" 
+                                           value="<?php echo htmlspecialchars($_POST['customer_phone'] ?? ''); ?>" 
                                            placeholder="+961 71 234 567">
                                 </div>
                                 
                                 <div class="form-group">
                                     <label class="form-label">Shipping Address *</label>
                                     <textarea name="customer_address" class="form-input" 
-                                              required rows="3" placeholder="Street, City, Lebanon"><?php echo $_POST['customer_address'] ?? ''; ?></textarea>
+                                              required rows="3" placeholder="Street, City, Lebanon"><?php echo htmlspecialchars($_POST['customer_address'] ?? ''); ?></textarea>
                                 </div>
                             </div>
                             
@@ -799,7 +803,7 @@ if (!$customerId) {
                                     'cash' => '<i class="fas fa-money-bill-wave"></i> Cash on Delivery',
                                     'paypal' => '<i class="fab fa-paypal"></i> PayPal'
                                 ];
-                                echo $paymentIcons[$orderDetails['payment_method']] ?? $orderDetails['payment_method'];
+                                echo $paymentIcons[$orderDetails['payment_method']] ?? htmlspecialchars($orderDetails['payment_method']);
                                 ?>
                             </span>
                         </div>
@@ -938,7 +942,7 @@ if (!$customerId) {
                     <p><strong>Date:</strong> <?php echo $orderDetails['order_date']; ?></p>
                     <p><strong>Customer:</strong> <?php echo htmlspecialchars($orderDetails['customer_name']); ?></p>
                     <p><strong>Email:</strong> <?php echo htmlspecialchars($orderDetails['customer_email']); ?></p>
-                    <p><strong>Payment:</strong> <?php echo $orderDetails['payment_method']; ?></p>
+                    <p><strong>Payment:</strong> <?php echo htmlspecialchars($orderDetails['payment_method']); ?></p>
                     <hr>
                     <h3>Order Summary</h3>
                     <?php foreach ($cartItems as $item): ?>

@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once 'auth.php';
+requireAdmin();
 
 $message = "";
 
@@ -83,6 +84,7 @@ $exists = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)['total'];
         <h2>Add New Product</h2>
         <p class="subtitle">Create and manage your store inventory</p>
 <form method="POST" enctype="multipart/form-data" class="add-product-form">
+            <?php echo csrfField(); ?>
 
             <div>
                 <label>Product Name</label>

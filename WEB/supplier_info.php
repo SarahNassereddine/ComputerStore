@@ -1,5 +1,6 @@
 <?php
-require_once 'config.php';
+require_once 'auth.php';
+requireAdmin();
 
 if (!isset($_GET['product_id'])) {
     die("Product not specified");

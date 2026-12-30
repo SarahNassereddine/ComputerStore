@@ -11,10 +11,11 @@ $conn = sqlsrv_connect($serverName, $connectionOptions);
 
 // Check connection
 if ($conn === false) {
-    die(print_r(sqlsrv_errors(), true));
+    showError();
 }
 
 // Start session for cart
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 // Initialize cart if not exists
@@ -30,11 +31,18 @@ define('STORE_EMAIL', 'support@techzone.com');
 define('STORE_PHONE', '+961 1 234 567');
 define('STORE_ADDRESS', 'Beirut Digital District, Lebanon');
 
+// Write the details to the PHP error log and show the visitor a simple message
+function showError() {
+    error_log(print_r(sqlsrv_errors(), true));
+    http_response_code(500);
+    die('Something went wrong. Please try again later.');
+}
+
 // Helper function for queries
 function executeQuery($conn, $sql, $params = array()) {
     $stmt = sqlsrv_query($conn, $sql, $params);
     if ($stmt === false) {
-        die(print_r(sqlsrv_errors(), true));
+        showError();
     }
     return $stmt;
 }
