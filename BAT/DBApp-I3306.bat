@@ -5,9 +5,11 @@ REM MS SQL Server - Windows Authentication
 REM Project: I3306F-Project
 REM ================================================
 
-SET PROJECT_DIR=C:\I3306F-Project
+SET PROJECT_DIR=%~dp0..
 SET SQLCMD="C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\sqlcmd.exe"
+IF NOT EXIST %SQLCMD% SET SQLCMD=sqlcmd
 SET SERVER=localhost
+IF NOT EXIST "%PROJECT_DIR%\LOG" MKDIR "%PROJECT_DIR%\LOG"
 
 echo ========================================
 echo Computer Store Database Setup
@@ -48,7 +50,7 @@ echo     Done. Check LOG\insertData.log
 
 echo.
 echo ========================================
-echo Database setup completed successfully!
-echo Check LOG directory for detailed logs.
+echo Database setup finished.
+echo Check the LOG folder for errors.
 echo ========================================
 pause

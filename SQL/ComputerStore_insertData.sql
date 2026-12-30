@@ -87,5 +87,9 @@ INSERT INTO OrderDetail (OrderID, ProductID, Quantity, UnitPrice) VALUES
 (@OrderID2, 4, 2, 80.00);
 GO
 
+-- Demo administrator: admin / Admin123! (change it before any real use)
+INSERT INTO AdminUser (Username, PasswordHash) VALUES ('admin', '$2y$10$2/6Qc1d54U9i2KdFpEeIC.KngaOuuXSy/Oio.sW/FZPKX4w/7eBGm');
+GO
+
 PRINT 'Sample data inserted successfully';
 GO

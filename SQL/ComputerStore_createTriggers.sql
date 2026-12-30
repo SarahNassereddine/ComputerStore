@@ -53,26 +53,20 @@ ON OrderDetail
 AFTER DELETE
 AS
 BEGIN
-    DECLARE @ProductID INT;
-    DECLARE @Quantity INT;
-    DECLARE @OrderID INT;
-    
-    -- Get data from deleted table using Select
-    SELECT @ProductID = ProductID, @Quantity = Quantity, @OrderID = OrderID FROM deleted;
-    
-    -- Restore stock
+    -- Deleting an order removes all its lines at once, so handle every deleted row
     UPDATE Product
-    SET Stock = Stock + @Quantity
-    WHERE ProductID = @ProductID;
-    
-    -- Update order total using Subquery
+    SET Stock = Stock + (
+        SELECT SUM(d.Quantity) FROM deleted d WHERE d.ProductID = Product.ProductID
+    )
+    WHERE ProductID IN (SELECT ProductID FROM deleted);
+
     UPDATE Orders
     SET TotalAmount = ISNULL((
-        SELECT SUM(Quantity * UnitPrice)
-        FROM OrderDetail
-        WHERE OrderID = @OrderID
+        SELECT SUM(od.Quantity * od.UnitPrice)
+        FROM OrderDetail od
+        WHERE od.OrderID = Orders.OrderID
     ), 0)
-    WHERE OrderID = @OrderID;
+    WHERE OrderID IN (SELECT OrderID FROM deleted);
 END;
 GO
 

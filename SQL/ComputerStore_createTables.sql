@@ -62,6 +62,14 @@ CREATE TABLE OrderDetail (
 );
 GO
 
+-- Table: AdminUser (passwords are stored as bcrypt hashes)
+CREATE TABLE AdminUser (
+    AdminID INT IDENTITY(1,1) PRIMARY KEY,
+    Username NVARCHAR(50) NOT NULL UNIQUE,
+    PasswordHash VARCHAR(255) NOT NULL
+);
+GO
+
 -- Table: AuditLog
 CREATE TABLE AuditLog (
     LogID INT IDENTITY(1,1) PRIMARY KEY,
